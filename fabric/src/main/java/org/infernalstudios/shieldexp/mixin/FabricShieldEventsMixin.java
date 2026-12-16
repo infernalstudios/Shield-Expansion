@@ -42,10 +42,10 @@ public abstract class FabricShieldEventsMixin extends Entity {
         ShieldEvents.onUseTick(this, stack);
     }
 
-    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
-    private void onHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
+    private void onHurt(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<java.util.Optional<Float>> cir) {
         if (ShieldEvents.onLivingHurt((LivingEntity) (Object) this, source, amount)) {
-            cir.setReturnValue(false);
+            cir.setReturnValue(java.util.Optional.of(amount));
         }
     }
 }

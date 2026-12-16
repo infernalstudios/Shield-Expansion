@@ -2,7 +2,7 @@ package org.infernalstudios.shieldexp.events;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import org.infernalstudios.shieldexp.init.ItemsInit;
@@ -14,7 +14,7 @@ public class CreativeTabEvents {
 
     private static final ResourceKey<CreativeModeTab> COMBAT_TAB = ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
-            ResourceLocation.parse("combat")
+            Identifier.parse("combat")
     );
 
     public static void onBuildTabContents(ResourceKey<CreativeModeTab> tabKey, Consumer<ItemStack> acceptor) {

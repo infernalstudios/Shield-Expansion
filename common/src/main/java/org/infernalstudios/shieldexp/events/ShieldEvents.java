@@ -1,8 +1,8 @@
 package org.infernalstudios.shieldexp.events;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -17,7 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.Item;
@@ -34,17 +34,17 @@ import org.infernalstudios.shieldexp.init.SoundsInit;
 import static org.infernalstudios.shieldexp.init.ShieldDataLoader.SHIELD_STATS;
 
 public class ShieldEvents {
-    public static final ResourceLocation SPEED_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "blocking_speed");
+    public static final Identifier SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "blocking_speed");
 
     public static boolean onStartUsing(Entity entity, ItemStack stack) {
         if (ShieldExpansionConfig.ITEM_ONLY_MODE) return false;
 
         Item item = stack.getItem();
-        if (entity instanceof Player player && player.getCooldowns().isOnCooldown(item)) {
+        if (entity instanceof Player player && player.getCooldowns().isOnCooldown(item.getDefaultInstance())) {
             return true;
         }
 
-        if (ShieldExpansionConfig.isShield(item) && entity instanceof Player player && player.attackAnim == 0) {
+        if (ShieldExpansionConfig.isShield(item) && entity instanceof Player player && player.getSwingAnimation(0) == 0) {
             int parryTicks = getShieldValue(item, "parryTicks").intValue();
             if (ShieldExpansionConfig.lenientParryEnabled()) parryTicks = parryTicks * 2;
 
@@ -74,7 +74,7 @@ public class ShieldEvents {
         if (entity instanceof Player player && ShieldExpansionConfig.isShield(item)) {
             removeBlocking(player);
             if (LivingEntityAccess.get(player).shieldexp$getBlockedCooldown() <= 0 && ShieldExpansionConfig.stashingCooldownEnabled() && ShieldExpansionConfig.cooldownEnabled())
-                player.getCooldowns().addCooldown(item, getShieldValue(item, "cooldownTicks").intValue());
+                player.getCooldowns().addCooldown(item.getDefaultInstance(), getShieldValue(item, "cooldownTicks").intValue());
         }
     }
 
@@ -82,10 +82,10 @@ public class ShieldEvents {
         if (ShieldExpansionConfig.ITEM_ONLY_MODE) return;
 
         Item item = stack.getItem();
-        if (entity instanceof Player player && ShieldExpansionConfig.isShield(item) && LivingEntityAccess.get(player).shieldexp$getBlocking() && player.attackAnim > 0) {
+        if (entity instanceof Player player && ShieldExpansionConfig.isShield(item) && LivingEntityAccess.get(player).shieldexp$getBlocking() && player.getSwingAnimation(0) > 0) {
             removeBlocking(player);
             if (LivingEntityAccess.get(player).shieldexp$getBlockedCooldown() <= 0 && ShieldExpansionConfig.stashingCooldownEnabled() && ShieldExpansionConfig.cooldownEnabled())
-                player.getCooldowns().addCooldown(item, getShieldValue(item, "cooldownTicks").intValue());
+                player.getCooldowns().addCooldown(item.getDefaultInstance(), getShieldValue(item, "cooldownTicks").intValue());
             player.stopUsingItem();
         }
     }
@@ -106,8 +106,8 @@ public class ShieldEvents {
         }
 
         if (lastShield != item && ShieldExpansionConfig.isShield(lastShield) && ShieldExpansionConfig.stashingCooldownEnabled() && ShieldExpansionConfig.cooldownEnabled() && player.isUsingItem())
-            if (!player.getCooldowns().isOnCooldown(lastShield) && LivingEntityAccess.get(player).shieldexp$getBlockedCooldown() <= 0)
-                player.getCooldowns().addCooldown(lastShield, getShieldValue(lastShield, "cooldownTicks").intValue());
+            if (!player.getCooldowns().isOnCooldown(lastShield.getDefaultInstance()) && LivingEntityAccess.get(player).shieldexp$getBlockedCooldown() <= 0)
+                player.getCooldowns().addCooldown(lastShield.getDefaultInstance(), getShieldValue(lastShield, "cooldownTicks").intValue());
 
         if (ShieldExpansionConfig.isShield(item))
             LivingEntityAccess.get(player).shieldexp$setLastShield(item.getDefaultInstance());
@@ -119,27 +119,22 @@ public class ShieldEvents {
 
         if (!(entity instanceof Player player)) return false;
 
-        if (validateBlocking(player) && player.isDamageSourceBlocked(source)) {
+        if (validateBlocking(player) && canBlock(player, source, amount)) {
             if (source.is(DamageTypeTags.IS_EXPLOSION) || source.getMsgId().contains("explosion")) {
                 handleExplosion(player, source, amount);
                 return true;
             }
 
             Item item = player.getUseItem().getItem();
-            player.level().playSound(null, player.getOnPos(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 1.0f, 1.0f);
-
-            if (player.level() instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
-                CriteriaTriggers.ENTITY_HURT_PLAYER.trigger(serverPlayer, source, amount, 0.0F, true);
-            }
 
             if (LivingEntityAccess.get(player).shieldexp$getParryWindow() > 0) {
                 player.level().playSound(null, player.getOnPos(), SoundsInit.PARRY_SOUND.get(), SoundSource.HOSTILE, 1.0f, 1.0f);
                 Entity directEntity = source.getDirectEntity();
                 if (directEntity instanceof LivingEntity livingEntity) {
                     if (ShieldExpansionConfig.isShield(item) && getShieldValue(item, "parryDamage") != 0)
-                        livingEntity.hurt(livingEntity.damageSources().sting(player), amount * getShieldValue(item, "parryDamage").floatValue() + getShieldValue(item, "flatDamage").floatValue());
-                    livingEntity.knockback(0.55F, directEntity.getDeltaMovement().x, directEntity.getDeltaMovement().z);
-                    livingEntity.knockback(0.5F, player.getX() - livingEntity.getX(), player.getZ() - livingEntity.getZ());
+                        livingEntity.hurtServer((ServerLevel) player.level(), livingEntity.damageSources().sting(player), amount * getShieldValue(item, "parryDamage").floatValue() + getShieldValue(item, "flatDamage").floatValue());
+                    livingEntity.knockback(0.55F, directEntity.getDeltaMovement().x, directEntity.getDeltaMovement().z, source, 0);
+                    livingEntity.knockback(0.5F, player.getX() - livingEntity.getX(), player.getZ() - livingEntity.getZ(), source, 0);
                 }
                 damageItem(player, 1);
             } else {
@@ -153,11 +148,24 @@ public class ShieldEvents {
         return false;
     }
 
+    private static boolean canBlock(Player player, DamageSource source, float amount) {
+        var stack = player.getItemBlockingWith();
+        if (stack == null || source.is(DamageTypeTags.BYPASSES_SHIELD)) return false;
+        var blocks = stack.get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+        if (blocks == null || blocks.bypassedBy().map(t -> t.contains(source.typeHolder())).orElse(false)) return false;
+        if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) return false;
+        Vec3 position = source.getSourcePosition();
+        if (position == null) return false;
+        Vec3 direction = position.subtract(player.position()).multiply(1, 0, 1).normalize();
+        double angle = Math.acos(direction.dot(player.calculateViewVector(0, player.getYHeadRot())));
+        // Partial component reductions stay with vanilla damage handling.
+        return blocks.resolveBlockedDamage(source, amount, angle).orElse(0F) >= amount && amount > 0;
+    }
+
     private static void handleExplosion(Player player, DamageSource source, float amount) {
         Item item = player.getUseItem().getItem();
         double damageFactor = (1.00 - getShieldValue(item, "blastResistance"));
         double usedDurability = amount * damageFactor;
-        player.level().playSound(null, player.getOnPos(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 1.0f, 1.0f);
 
         float damageTaken = 0.0F;
         if (LivingEntityAccess.get(player).shieldexp$getParryWindow() > 0) {
@@ -166,12 +174,12 @@ public class ShieldEvents {
             if (ShieldExpansionConfig.cooldownEnabled()) {
                 if (amount >= 15) {
                     if (damageFactor > 0) {
-                        player.getCooldowns().addCooldown(item, (int) (getShieldValue(item, "cooldownTicks").intValue() * damageFactor));
+                        player.getCooldowns().addCooldown(item.getDefaultInstance(), (int) (getShieldValue(item, "cooldownTicks").intValue() * damageFactor));
                         removeBlocking(player);
                         player.stopUsingItem();
                     }
                 } else if (amount >= 10) {
-                    player.getCooldowns().addCooldown(item, (int) (((double) getShieldValue(item, "cooldownTicks").intValue() / 2) * damageFactor));
+                    player.getCooldowns().addCooldown(item.getDefaultInstance(), (int) (((double) getShieldValue(item, "cooldownTicks").intValue() / 2) * damageFactor));
                     removeBlocking(player);
                     player.stopUsingItem();
                 } else if (amount > 5) stamina(player, item, (int) (3 * damageFactor));
@@ -181,15 +189,15 @@ public class ShieldEvents {
             damageItem(player, (int) usedDurability);
             if (ShieldExpansionConfig.cooldownEnabled()) {
                 if (amount >= 15) {
-                    player.getCooldowns().addCooldown(item, (int) (getShieldValue(item, "cooldownTicks").intValue() + getShieldValue(item, "cooldownTicks").intValue() * 2 * damageFactor));
+                    player.getCooldowns().addCooldown(item.getDefaultInstance(), (int) (getShieldValue(item, "cooldownTicks").intValue() + getShieldValue(item, "cooldownTicks").intValue() * 2 * damageFactor));
                     removeBlocking(player);
                     player.stopUsingItem();
                 } else if (amount >= 10) {
-                    player.getCooldowns().addCooldown(item, (int) (getShieldValue(item, "cooldownTicks").intValue() + getShieldValue(item, "cooldownTicks").intValue() * damageFactor));
+                    player.getCooldowns().addCooldown(item.getDefaultInstance(), (int) (getShieldValue(item, "cooldownTicks").intValue() + getShieldValue(item, "cooldownTicks").intValue() * damageFactor));
                     removeBlocking(player);
                     player.stopUsingItem();
                 } else if (amount > 5) {
-                    player.getCooldowns().addCooldown(item, getShieldValue(item, "cooldownTicks").intValue());
+                    player.getCooldowns().addCooldown(item.getDefaultInstance(), getShieldValue(item, "cooldownTicks").intValue());
                     removeBlocking(player);
                     player.stopUsingItem();
                 } else if (amount > 0) stamina(player, item, 3);
@@ -197,13 +205,10 @@ public class ShieldEvents {
 
             if (ShieldExpansionConfig.advancedExplosionsEnabled()) {
                 damageTaken = (float) (amount / 2 * damageFactor);
-                player.hurt(new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypesInit.PARTIALBLAST)), damageTaken);
+                player.hurtServer((ServerLevel) player.level(), new DamageSource(player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypesInit.PARTIALBLAST)), damageTaken);
             }
         }
 
-        if (player.level() instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
-            CriteriaTriggers.ENTITY_HURT_PLAYER.trigger(serverPlayer, source, amount, damageTaken, true);
-        }
     }
 
     public static boolean canBlockProjectile(Player player, Entity projectile) {
@@ -228,7 +233,7 @@ public class ShieldEvents {
             player.level().playSound(null, player.getOnPos(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 1.0f, 1.0f);
 
             if (player.level() instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
-                CriteriaTriggers.ENTITY_HURT_PLAYER.trigger(serverPlayer, new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.ARROW)), 0.0F, 0.0F, true);
+                CriteriaTriggers.ENTITY_HURT_PLAYER.trigger(serverPlayer, new DamageSource(player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.ARROW)), 0.0F, 0.0F, true);
             }
 
             if (LivingEntityAccess.get(player).shieldexp$getParryWindow() > 0) {
@@ -238,7 +243,7 @@ public class ShieldEvents {
                 damageItem(player, 1);
             } else {
                 if (projectile instanceof Projectile proj) {
-                    proj.deflect(ProjectileDeflection.REVERSE, player, proj.getOwner(), false);
+                    proj.deflect(ProjectileDeflection.REVERSE, player, net.minecraft.world.entity.EntityReference.of(proj.getOwner()), false, 1.0);
                     proj.setDeltaMovement(proj.getDeltaMovement().scale(0.2));
                 }
                 damageItem(player, 1);
@@ -259,8 +264,8 @@ public class ShieldEvents {
     public static boolean validateBlocking(Player player) {
         return ShieldExpansionConfig.isShield(player.getUseItem().getItem())
                 && LivingEntityAccess.get(player).shieldexp$getBlocking()
-                && player.attackAnim == 0
-                && !player.getCooldowns().isOnCooldown(player.getUseItem().getItem());
+                && player.getSwingAnimation(0) == 0
+                && !player.getCooldowns().isOnCooldown(player.getUseItem());
     }
 
     public static Double getShieldValue(Item item, String value) {
@@ -274,7 +279,7 @@ public class ShieldEvents {
             int maxStamina = getShieldValue(item, "stamina").intValue();
             if (ShieldExpansionConfig.lenientStaminaEnabled()) maxStamina = maxStamina * 2;
             if (LivingEntityAccess.get(player).shieldexp$getUsedStamina() >= maxStamina) {
-                player.getCooldowns().addCooldown(item, getShieldValue(item, "cooldownTicks").intValue());
+                player.getCooldowns().addCooldown(item.getDefaultInstance(), getShieldValue(item, "cooldownTicks").intValue());
                 removeBlocking(player);
                 player.stopUsingItem();
             }
@@ -291,7 +296,7 @@ public class ShieldEvents {
                 player.setItemSlot(slot, ItemStack.EMPTY);
                 player.stopUsingItem();
                 removeBlocking(player);
-                player.level().playSound(null, player.getOnPos(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F + player.level().random.nextFloat() * 0.4F);
+                player.level().playSound(null, player.getOnPos(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F + player.level().getRandom().nextFloat() * 0.4F);
             });
         }
     }

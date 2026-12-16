@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "shieldexp:wooden_shield"
+        "recipes": ["shieldexp:wooden_shield"]
       },
       "trigger": "minecraft:recipe_unlocked"
     }

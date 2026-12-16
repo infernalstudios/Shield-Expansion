@@ -6,12 +6,8 @@
       "ppp"
     ],
     "key": {
-      "p": {
-        "tag": "minecraft:planks"
-      },
-      "s": {
-        "item": "minecraft:stick"
-      }
+      "p": "#minecraft:planks",
+      "s": "minecraft:stick"
     },
     "result": {
       "id": "shieldexp:wooden_shield"

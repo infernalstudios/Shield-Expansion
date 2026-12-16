@@ -6,12 +6,8 @@
       "ggg"
     ],
     "key": {
-      "g": {
-        "item": "minecraft:gold_ingot"
-      },
-      "s": {
-        "item": "minecraft:stick"
-      }
+      "g": "minecraft:gold_ingot",
+      "s": "minecraft:stick"
     },
     "result": {
       "id": "shieldexp:golden_shield"

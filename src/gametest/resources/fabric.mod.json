@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"shieldexp-test","version":"1.0.0","entrypoints":{"fabric-gametest":["org.infernalstudios.shieldexp.test.ShieldServerTest"],"fabric-client-gametest":["org.infernalstudios.shieldexp.test.ShieldClientTest"]}}

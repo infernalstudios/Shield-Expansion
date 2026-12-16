@@ -3,14 +3,14 @@ package org.infernalstudios.shieldexp.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.infernalstudios.shieldexp.Constants;
 import org.infernalstudios.shieldexp.config.ShieldExpansionConfig;
 import org.jetbrains.annotations.NotNull;
 
 public class SyncConfig implements IPacket {
-    public static final CustomPacketPayload.Type<SyncConfig> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "sync_config"));
+    public static final CustomPacketPayload.Type<SyncConfig> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "sync_config"));
 
     public static final StreamCodec<FriendlyByteBuf, SyncConfig> STREAM_CODEC = StreamCodec.ofMember(
             SyncConfig::encode,
@@ -62,7 +62,7 @@ public class SyncConfig implements IPacket {
 
     @Override
     public void handle(Player player) {
-        if (player.level().isClientSide || player.hasPermissions(2)) {
+        if (player.level().isClientSide() || player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
             ShieldExpansionConfig.ITEM_ONLY_MODE = this.itemOnlyMode;
             ShieldExpansionConfig.STASHING_COOLDOWN = this.stashingCooldown;
             ShieldExpansionConfig.GENERAL_COOLDOWN = this.generalCooldown;

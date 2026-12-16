@@ -5,7 +5,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -18,7 +18,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class SyncBlocking implements IPacket {
-    public static final CustomPacketPayload.Type<SyncBlocking> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "sync_blocking"));
+    public static final CustomPacketPayload.Type<SyncBlocking> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "sync_blocking"));
 
     public static final StreamCodec<ByteBuf, SyncBlocking> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC, s -> s.id,
@@ -51,8 +51,8 @@ public class SyncBlocking implements IPacket {
         LivingEntityAccess.get(targetPlayer).shieldexp$setParryWindow(0);
 
         if (targetPlayer.isUsingItem()) {
-            if (!targetPlayer.getCooldowns().isOnCooldown(item))
-                targetPlayer.getCooldowns().addCooldown(item, ShieldEvents.getShieldValue(item, "cooldownTicks").intValue());
+            if (!targetPlayer.getCooldowns().isOnCooldown(item.getDefaultInstance()))
+                targetPlayer.getCooldowns().addCooldown(item.getDefaultInstance(), ShieldEvents.getShieldValue(item, "cooldownTicks").intValue());
             targetPlayer.stopUsingItem();
         }
     }

@@ -26,12 +26,8 @@
     "XXX"
   ],
   "key": {
-    "X": {
-      "item": "savage_and_ravage:blast_proof_plating"
-    },
-    "I": {
-      "item": "minecraft:stick"
-    }
+    "X": "savage_and_ravage:blast_proof_plating",
+    "I": "minecraft:stick"
   },
   "result": {
     "id": "shieldexp:griefer_shield"

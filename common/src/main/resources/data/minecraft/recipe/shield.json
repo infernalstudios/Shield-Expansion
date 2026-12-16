@@ -6,15 +6,9 @@
     "rpr"
   ],
   "key": {
-    "r": {
-      "item": "minecraft:iron_ingot"
-    },
-    "p": {
-      "tag": "minecraft:planks"
-    },
-    "s": {
-      "item": "minecraft:stick"
-    }
+    "r": "minecraft:iron_ingot",
+    "p": "#minecraft:planks",
+    "s": "minecraft:stick"
   },
   "result": {
     "id": "minecraft:shield"
