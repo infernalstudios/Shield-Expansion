@@ -1,14 +1,12 @@
 package org.infernalstudios.shieldexp.events;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ShieldItem;
 import org.infernalstudios.shieldexp.CommonClass;
 import org.infernalstudios.shieldexp.access.LivingEntityAccess;
 import org.infernalstudios.shieldexp.init.ItemsInit;
-import org.infernalstudios.shieldexp.mixin.ItemPropertiesAccessor;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -18,14 +16,6 @@ import java.util.function.Supplier;
 
 public class ClientEvents {
 
-    public static void initShields() {
-        ClampedItemPropertyFunction blockFn = (stack, world, entity, seed) ->
-                entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F;
-
-        for (Supplier<ShieldItem> shieldItem : ItemsInit.SHIELDS) {
-            ItemPropertiesAccessor.register(shieldItem.get(), ResourceLocation.parse("minecraft:blocking"), blockFn);
-        }
-    }
 
     public static void copyOptionalResourcePackIfMissing() {
         File dir = new File(".", "resourcepacks");

@@ -4,8 +4,12 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -18,18 +22,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ShieldDataLoader extends SimpleJsonResourceReloadListener {
+public class ShieldDataLoader extends SimpleJsonResourceReloadListener<JsonElement> {
     public static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().disableHtmlEscaping().create();
     public static final Map<String, Map<String, Double>> SHIELD_STATS = new ShieldStatsMap();
-    public static final List<Map.Entry<ResourceLocation, JsonElement>> toSync = new ArrayList<>();
+    public static final List<Map.Entry<Identifier, JsonElement>> toSync = new ArrayList<>();
     public static final String DEFAULT_SHIELD_NAME = Constants.MOD_ID + ":default";
-    public static Map<ResourceLocation, JsonElement> FILE_MAP = new HashMap<>();
+    public static Map<Identifier, JsonElement> FILE_MAP = new HashMap<>();
 
     public ShieldDataLoader() {
-        super(GSON, "shields");
+        super(Codec.PASSTHROUGH.xmap(
+                data -> data.convert(JsonOps.INSTANCE).getValue(),
+                json -> new Dynamic<>(JsonOps.INSTANCE, json)), FileToIdConverter.json("shields"));
     }
 
-    public static void parse(ResourceLocation name, JsonObject data) {
+    public static void parse(Identifier name, JsonObject data) {
         String key = name.toString();
         if (BuiltInRegistries.ITEM.containsKey(name) || key.equals(DEFAULT_SHIELD_NAME)) {
             Map<String, Double> stats = new HashMap<>();
@@ -49,11 +55,11 @@ public class ShieldDataLoader extends SimpleJsonResourceReloadListener {
     }
 
     @Override
-    public void apply(@NotNull Map<ResourceLocation, JsonElement> files, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profilerFiller) {
+    public void apply(@NotNull Map<Identifier, JsonElement> files, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profilerFiller) {
         FILE_MAP = files;
         toSync.clear();
 
-        for (ResourceLocation name : FILE_MAP.keySet()) {
+        for (Identifier name : FILE_MAP.keySet()) {
             if (BuiltInRegistries.ITEM.containsKey(name) || name.toString().equals(DEFAULT_SHIELD_NAME)) {
                 JsonElement data = files.get(name);
                 parse(name, data.getAsJsonObject());

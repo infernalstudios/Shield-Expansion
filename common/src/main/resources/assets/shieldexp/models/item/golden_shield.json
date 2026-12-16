@@ -30,14 +30,6 @@
 			}
 		}
 	],
-	"overrides": [
-		{
-			"predicate": {
-				"blocking": 1
-			},
-			"model": "shieldexp:item/golden_shield_blocking"
-		}
-	],
 	"display": {
 		"thirdperson_righthand": {
 			"rotation": [0, 90, 0],

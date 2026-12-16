@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "shieldexp:golden_shield"
+        "recipes": ["shieldexp:golden_shield"]
       },
       "trigger": "minecraft:recipe_unlocked"
     }

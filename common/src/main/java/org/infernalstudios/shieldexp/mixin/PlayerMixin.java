@@ -39,7 +39,7 @@ public abstract class PlayerMixin extends LivingEntity implements LivingEntityAc
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void shieldexp$tick(CallbackInfo ci) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.shieldexp$getParryWindow() > 0) this.shieldexp$setParryWindow(this.shieldexp$getParryWindow() - 1);
             if (this.shieldexp$getBlockedCooldown() > 0)
                 this.shieldexp$setBlockedCooldown(this.shieldexp$getBlockedCooldown() - 1);
@@ -84,7 +84,7 @@ public abstract class PlayerMixin extends LivingEntity implements LivingEntityAc
     @Override
     public void shieldexp$setUsedStamina(int stamina) {
         this.shieldexp$usedStamina = stamina;
-        if (!this.level().isClientSide && (Object) this instanceof ServerPlayer serverPlayer) {
+        if (!this.level().isClientSide() && (Object) this instanceof ServerPlayer serverPlayer) {
             Services.NETWORK.sendToPlayer(serverPlayer, new SyncStamina(stamina));
         }
     }

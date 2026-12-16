@@ -6,12 +6,8 @@
       "ddd"
     ],
     "key": {
-      "d": {
-        "item": "minecraft:diamond"
-      },
-      "s": {
-        "item": "minecraft:stick"
-      }
+      "d": "minecraft:diamond",
+      "s": "minecraft:stick"
     },
     "result": {
       "id": "shieldexp:diamond_shield"

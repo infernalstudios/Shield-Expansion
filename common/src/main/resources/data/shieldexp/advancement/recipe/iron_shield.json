@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "shieldexp:iron_shield"
+        "recipes": ["shieldexp:iron_shield"]
       },
       "trigger": "minecraft:recipe_unlocked"
     }

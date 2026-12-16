@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "shieldexp:netherite_shield"
+        "recipes": ["shieldexp:netherite_shield_smithing"]
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "shieldexp:netherite_shield"
+      "shieldexp:netherite_shield_smithing"
     ]
   }
 }

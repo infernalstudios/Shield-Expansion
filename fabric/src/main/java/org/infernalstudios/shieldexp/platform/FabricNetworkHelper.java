@@ -26,8 +26,8 @@ public class FabricNetworkHelper implements INetworkHelper {
             CustomPacketPayload.Type<MSG> type = (CustomPacketPayload.Type<MSG>) typeField.get(null);
             StreamCodec<? super FriendlyByteBuf, MSG> codec = (StreamCodec<? super FriendlyByteBuf, MSG>) codecField.get(null);
 
-            PayloadTypeRegistry.playS2C().register(type, codec);
-            PayloadTypeRegistry.playC2S().register(type, codec);
+            PayloadTypeRegistry.clientboundPlay().register(type, codec);
+            PayloadTypeRegistry.serverboundPlay().register(type, codec);
 
             ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> context.server().execute(() -> payload.handle(context.player())));
 

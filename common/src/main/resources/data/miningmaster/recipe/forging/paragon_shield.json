@@ -15,27 +15,13 @@
     }
   ],
   "gems": [
-    {
-      "item": "miningmaster:unbreaking_iolite"
-    },
-    {
-      "item": "miningmaster:power_pyrite"
-    },
-    {
-      "item": "miningmaster:haste_peridot"
-    },
-    {
-      "item": "miningmaster:spirit_garnet"
-    },
-    {
-      "item": "miningmaster:haste_peridot"
-    },
-    {
-      "item": "miningmaster:power_pyrite"
-    },
-    {
-      "item": "miningmaster:unbreaking_iolite"
-    }
+    "miningmaster:unbreaking_iolite",
+    "miningmaster:power_pyrite",
+    "miningmaster:haste_peridot",
+    "miningmaster:spirit_garnet",
+    "miningmaster:haste_peridot",
+    "miningmaster:power_pyrite",
+    "miningmaster:unbreaking_iolite"
   ],
   "catalyst": {
     "id": "shieldexp:diamond_shield"

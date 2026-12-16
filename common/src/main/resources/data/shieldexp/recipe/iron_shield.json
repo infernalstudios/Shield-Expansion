@@ -6,12 +6,8 @@
       "rrr"
     ],
     "key": {
-      "r": {
-        "item": "minecraft:iron_ingot"
-      },
-      "s": {
-        "item": "minecraft:stick"
-      }
+      "r": "minecraft:iron_ingot",
+      "s": "minecraft:stick"
     },
     "result": {
       "id": "shieldexp:iron_shield"

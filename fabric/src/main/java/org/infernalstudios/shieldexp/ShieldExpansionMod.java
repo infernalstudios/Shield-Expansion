@@ -2,11 +2,11 @@ package org.infernalstudios.shieldexp;
 
 import com.google.gson.JsonElement;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.infernalstudios.shieldexp.events.CreativeTabEvents;
 import org.infernalstudios.shieldexp.init.ShieldDataLoader;
@@ -25,13 +25,13 @@ public class ShieldExpansionMod implements ModInitializer {
 
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricShieldDataLoader());
 
-        ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.COMBAT).register(entries -> {
+        CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.COMBAT).register(entries -> {
             CreativeTabEvents.onBuildTabContents(net.minecraft.world.item.CreativeModeTabs.COMBAT, entries::accept);
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            Map<ResourceLocation, JsonElement> shieldMap = new HashMap<>();
-            for (Map.Entry<ResourceLocation, JsonElement> entry : ShieldDataLoader.toSync) {
+            Map<Identifier, JsonElement> shieldMap = new HashMap<>();
+            for (Map.Entry<Identifier, JsonElement> entry : ShieldDataLoader.toSync) {
                 shieldMap.put(entry.getKey(), entry.getValue());
             }
             Services.NETWORK.sendToPlayer(handler.player, new SyncConfig());
@@ -41,8 +41,8 @@ public class ShieldExpansionMod implements ModInitializer {
 
     private static class FabricShieldDataLoader extends ShieldDataLoader implements IdentifiableResourceReloadListener {
         @Override
-        public ResourceLocation getFabricId() {
-            return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "shields");
+        public Identifier getFabricId() {
+            return Identifier.fromNamespaceAndPath(Constants.MOD_ID, "shields");
         }
     }
 }

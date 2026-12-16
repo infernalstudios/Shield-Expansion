@@ -31,13 +31,12 @@
         "${mod_id}.fabric.mixins.json"
     ],
     "depends": {
-        "fabricloader": ">=0.14",
-        "fabric": "*",
-        "minecraft": "${minecraft_version}",
-        "java": ">=17"
+        "fabricloader": ">=0.20.1",
+        "fabric-api": "*",
+        "minecraft": "~26.4",
+        "java": ">=25"
     },
     "suggests": {
         "cloth-config": "*"
     }
 }
-  
